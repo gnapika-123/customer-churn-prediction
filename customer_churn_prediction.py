@@ -39,9 +39,6 @@ from sklearn.ensemble import RandomForestClassifier
 warnings.filterwarnings("ignore")
 
 
-# ---------------------------------------------------------
-# 1. Load dataset
-# ---------------------------------------------------------
 DATA_FILE = Path(__file__).with_name("customer_churn.csv")
 
 if not DATA_FILE.exists():
@@ -58,11 +55,6 @@ print("\nDataset shape:", df.shape)
 print("\nDataset information:")
 df.info()
 
-
-# ---------------------------------------------------------
-# 2. Clean dataset
-# ---------------------------------------------------------
-# Remove duplicate rows.
 df = df.drop_duplicates().copy()
 
 # Remove common identifier columns because they do not predict churn.
@@ -72,14 +64,11 @@ id_columns = [
 ]
 df = df.drop(columns=id_columns, errors="ignore")
 
-# Convert TotalCharges to numeric when present.
 if "TotalCharges" in df.columns:
     df["TotalCharges"] = pd.to_numeric(
         df["TotalCharges"], errors="coerce"
     )
 
-# Find the target column without depending on capitalization.
-target_matches = [
     col for col in df.columns if col.strip().lower() == "churn"
 ]
 if not target_matches:
@@ -88,10 +77,9 @@ if not target_matches:
     )
 target_column = target_matches[0]
 
-# Remove rows where the target is missing.
+
 df = df.dropna(subset=[target_column]).copy()
 
-# Normalize common churn labels to 0 and 1.
 if df[target_column].dtype == "object":
     target_text = df[target_column].astype(str).str.strip().str.lower()
     target_map = {
@@ -131,9 +119,6 @@ print("\nMissing values by column:")
 print(X.isnull().sum())
 
 
-# ---------------------------------------------------------
-# 3. Exploratory Data Analysis (EDA)
-# ---------------------------------------------------------
 print("\nDescriptive statistics:")
 print(df.describe(include="all"))
 
@@ -145,7 +130,6 @@ plt.ylabel("Number of customers")
 plt.tight_layout()
 plt.show()
 
-# Plot a numerical feature against churn, when available.
 numeric_columns_for_plot = X.select_dtypes(include="number").columns
 if len(numeric_columns_for_plot) > 0:
     plot_column = (
@@ -160,11 +144,6 @@ if len(numeric_columns_for_plot) > 0:
     plt.tight_layout()
     plt.show()
 
-
-# ---------------------------------------------------------
-# 4. Split data into training and testing sets
-# ---------------------------------------------------------
-# Stratification preserves the class proportions in both sets.
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -174,9 +153,6 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 
-# ---------------------------------------------------------
-# 5. Preprocess numerical and categorical columns
-# ---------------------------------------------------------
 numeric_features = X_train.select_dtypes(include="number").columns.tolist()
 categorical_features = X_train.select_dtypes(
     exclude="number"
@@ -204,9 +180,6 @@ preprocessor = ColumnTransformer(
 )
 
 
-# ---------------------------------------------------------
-# 6. Train and evaluate machine learning models
-# ---------------------------------------------------------
 models = {
     "Logistic Regression": LogisticRegression(max_iter=1000),
     "Decision Tree": DecisionTreeClassifier(
@@ -265,10 +238,6 @@ for model_name, classifier in models.items():
         )
     )
 
-
-# ---------------------------------------------------------
-# 7. Compare model performance
-# ---------------------------------------------------------
 results_df = pd.DataFrame(results).sort_values(
     by="F1 Score", ascending=False
 )
@@ -284,10 +253,6 @@ plt.xticks(rotation=15)
 plt.tight_layout()
 plt.show()
 
-
-# ---------------------------------------------------------
-# 8. Confusion matrix for the best model
-# ---------------------------------------------------------
 best_model_name = results_df.iloc[0]["Model"]
 best_model = trained_models[best_model_name]
 best_predictions = best_model.predict(X_test)
@@ -303,11 +268,6 @@ plt.ylabel("Actual label")
 plt.tight_layout()
 plt.show()
 
-
-# ---------------------------------------------------------
-# 9. Predict churn for a sample customer
-# ---------------------------------------------------------
-# This uses a real row from the held-out test set as an example.
 sample_customer = X_test.iloc[[0]]
 sample_prediction = best_model.predict(sample_customer)[0]
 
