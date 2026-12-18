@@ -1,0 +1,12 @@
+if len(numeric_columns_for_plot) > 0:
+    plot_column = (
+        "MonthlyCharges"
+        if "MonthlyCharges" in X.columns
+        else numeric_columns_for_plot[0]
+    )
+    plt.figure(figsize=(7, 4))
+    sns.boxplot(x=y, y=X[plot_column])
+    plt.title(f"{plot_column} vs Customer Churn")
+    plt.xlabel("Churn (0 = No, 1 = Yes)")
+    plt.tight_layout()
+    plt.show()
