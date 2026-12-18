@@ -1,0 +1,16 @@
+DATA_FILE = Path(__file__).with_name("customer_churn.csv")
+
+if not DATA_FILE.exists():
+    raise FileNotFoundError(
+        "customer_churn.csv was not found. Place the dataset in the "
+        "same folder as this Python file."
+    )
+
+df = pd.read_csv(DATA_FILE)
+
+print("\nFirst five rows:")
+print(df.head())
+print("\nDataset shape:", df.shape)
+print("\nDataset information:")
+df.info()
+
