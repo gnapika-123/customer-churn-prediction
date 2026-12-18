@@ -1,0 +1,10 @@
+print("\nDescriptive statistics:")
+print(df.describe(include="all"))
+
+plt.figure(figsize=(6, 4))
+sns.countplot(x=y)
+plt.title("Customer Churn Distribution")
+plt.xlabel("Churn (0 = No, 1 = Yes)")
+plt.ylabel("Number of customers")
+plt.tight_layout()
+plt.show()
