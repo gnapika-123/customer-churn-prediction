@@ -1,0 +1,13 @@
+sample_customer = X_test.iloc[[0]]
+sample_prediction = best_model.predict(sample_customer)[0]
+
+print("\nSample customer prediction:")
+print("Predicted churn:", "Yes" if sample_prediction == 1 else "No")
+
+if hasattr(best_model, "predict_proba"):
+    probability = best_model.predict_proba(sample_customer)[0]
+    churn_probability = probability[list(best_model.classes_).index(1)]
+    print(f"Estimated churn probability: {churn_probability:.2%}")
+
+
+print("\nProject completed successfully.")
