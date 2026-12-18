@@ -1,0 +1,27 @@
+numeric_features = X_train.select_dtypes(include="number").columns.tolist()
+categorical_features = X_train.select_dtypes(
+    exclude="number"
+).columns.tolist()
+
+numeric_transformer = Pipeline(
+    steps=[
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+    ]
+)
+
+categorical_transformer = Pipeline(
+    steps=[
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("encoder", OneHotEncoder(handle_unknown="ignore")),
+    ]
+)
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("numeric", numeric_transformer, numeric_features),
+        ("categorical", categorical_transformer, categorical_features),
+    ]
+)
+
+
